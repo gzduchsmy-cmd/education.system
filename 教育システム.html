@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <title>DelightZ Academy - Sidebar Config</title>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css" rel="stylesheet">
+    <style id="custom-font-style"></style>
+    <style>
+        /* 既存デザイン：一切変更なし */
+        @font-face { font-family: 'SmartFontUI'; src: local('sans-serif'); }
+        :root {
+            --bg-gradient: linear-gradient(135deg, #82C9E7 0%, #D1C4E9 100%);
+            --tile-gradient: linear-gradient(135deg, #B19CD9 0%, #40E0D0 100%);
+            --text-dark: #1F2937; --pure-white: #FFFFFF; --gold-accent: #D4AF37;
+            --radius-sharp: 7px;
+        }
+        * { font-family: 'SmartFontUI', sans-serif; box-sizing: border-box; }
+        .fa, .fas { font-family: "Font Awesome 6 Free" !important; font-weight: 900; }
+        body { margin: 0; background: var(--bg-gradient); background-attachment: fixed; display: flex; height: 100vh; overflow: hidden; color: var(--text-dark); }
+
+        #sidebar { width: 280px; background: rgba(255, 255, 255, 0.65); backdrop-filter: blur(20px); border-right: 1px solid rgba(255, 255, 255, 0.4); display: flex; flex-direction: column; padding: 40px 20px; z-index: 100; }
+        .logo-box { font-size: 1.3rem; text-align: center; font-weight: 900; border: 3px solid var(--text-dark); padding: 12px; border-radius: var(--radius-sharp); margin-bottom: 30px; cursor: pointer; background: var(--pure-white); }
+        .menu-scroll { flex-grow: 1; overflow-y: auto; display: flex; flex-direction: column; }
+        .menu-item { padding: 14px 20px; cursor: pointer; border-radius: var(--radius-sharp); transition: 0.2s; display: flex; align-items: center; gap: 12px; color: var(--text-dark); font-weight: 800; margin-bottom: 5px; }
+        .menu-item:hover { background: var(--pure-white); }
+        .btn-menu-config { margin-top: auto; padding: 10px; font-size: 0.7rem; text-align: center; color: #777; cursor: pointer; border: 1px dashed #aaa; border-radius: var(--radius-sharp); }
+
+        #main { flex-grow: 1; display: flex; flex-direction: column; padding: 40px; overflow-y: auto; position: relative; }
+        header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 30px; }
+        .nav-btns { display: flex; gap: 12px; }
+        .nav-btn { width: 45px; height: 45px; border-radius: 50%; border: none; background: white; cursor: pointer; box-shadow: 0 4px 8px rgba(0,0,0,0.1); display: flex; align-items: center; justify-content: center; }
+
+        .clock-container { text-align: right; }
+        .clock-time { font-size: 3.5rem; font-weight: 900; line-height: 1; display: flex; align-items: baseline; justify-content: flex-end; }
+        .clock-sec { font-size: 1.4rem; margin-left: 10px; opacity: 0.4; }
+        .clock-date { font-size: 1rem; font-weight: 800; color: #555; margin-top: 5px; }
+
+        .view-section { display: none; width: 100%; }
+        .active-view { display: block; animation: softIn 0.3s ease; }
+        @keyframes softIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .content-card { background: rgba(255, 255, 255, 0.85); border-radius: var(--radius-sharp); padding: 50px; box-shadow: 0 15px 40px rgba(0,0,0,0.05); min-height: 480px; position: relative; }
+        .img-display, .video-display { width: 100%; max-height: 400px; margin: 20px 0; border-radius: var(--radius-sharp); object-fit: contain; background: #0000000a; display: none; }
+        .link-display { display: none; padding: 12px 25px; background: var(--tile-gradient); color: white; text-decoration: none; border-radius: var(--radius-sharp); font-weight: 800; margin-top: 20px; }
+        .node-tile { background: var(--tile-gradient); color: white; padding: 25px; border-radius: var(--radius-sharp); cursor: pointer; margin-top: 15px; }
+
+        .quiz-container { background: #FFFFFF; border-radius: var(--radius-sharp); padding: 30px; margin-top: 30px; border: 2px solid #D1C4E9; display: none; }
+        .quiz-option { background: #f3f4f6; padding: 15px; border-radius: 5px; margin-bottom: 10px; cursor: pointer; transition: 0.2s; font-weight: 800; border-left: 5px solid #ccc; }
+        .quiz-option:hover { background: #e5e7eb; transform: translateX(5px); }
+        .quiz-feedback { display: none; padding: 20px; border-radius: 5px; margin-top: 20px; font-weight: 900; }
+
+        .calc-box { background: #1F2937; color: white; padding: 30px; border-radius: var(--radius-sharp); margin-top: 30px; display: none; border: 1px solid #374151; }
+        .calc-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 20px; }
+        .calc-input-group label { font-size: 0.75rem; color: #9CA3AF; display: block; margin-bottom: 5px; }
+        .calc-input-group input, .calc-input-group select { background: #374151; border: none; color: white; padding: 10px; width: 100%; border-radius: 5px; font-size: 1.1rem; font-weight: 900; }
+        .calc-result { margin-top: 25px; padding-top: 20px; border-top: 1px solid #374151; text-align: center; }
+        .calc-result span { font-size: 2.2rem; color: #40E0D0; font-weight: 900; }
+
+        .outer-setting { margin-top: 60px; padding-bottom: 50px; display: flex; justify-content: center; gap: 20px; }
+        .btn-setting-visual { background: var(--text-dark); color: white; border: none; padding: 12px 30px; border-radius: var(--radius-sharp); cursor: pointer; font-size: 0.8rem; font-weight: 800; box-shadow: 0 5px 15px rgba(0,0,0,0.2); }
+
+        .uefi-panel { background: white; border-radius: var(--radius-sharp); border: 3px solid var(--gold-accent); overflow: hidden; }
+        .uefi-tabs { display: flex; background: var(--text-dark); border-bottom: 2px solid var(--gold-accent); }
+        .uefi-tab { padding: 15px 25px; color: #888; cursor: pointer; font-weight: 900; font-size: 0.8rem; }
+        .uefi-tab.active { color: white; background: rgba(255,255,255,0.1); border-bottom: 3px solid var(--gold-accent); }
+        .uefi-content { padding: 30px; min-height: 500px; position: relative; }
+
+        .cms-label { display: block; font-weight: 800; color: var(--gold-accent); margin: 15px 0 5px; font-size: 0.85rem; }
+        input, textarea, select { width: 100%; padding: 12px; border-radius: var(--radius-sharp); border: 1px solid #ddd; margin-bottom: 5px; font-size: 1rem; }
+        .switch-row { display: flex; align-items: center; gap: 10px; margin: 10px 0; cursor: pointer; font-weight: 800; font-size: 0.9rem; }
+        .db-list { border: 1px solid #eee; margin: 10px 0; max-height: 250px; overflow-y: auto; }
+        .db-item { display: flex; justify-content: space-between; align-items: center; padding: 10px; border-bottom: 1px solid #f9f9f9; }
+        .fab-add { position: absolute; bottom: 30px; right: 30px; width: 60px; height: 60px; background: var(--tile-gradient); color: white; border-radius: 50%; display: flex; align-items: center; justify-content: center; border: none; cursor: pointer; font-size: 1.5rem; }
+
+        #auth-overlay { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 3000; align-items: center; justify-content: center; }
+        .numpad { background: var(--pure-white); padding: 30px; border-radius: var(--radius-sharp); width: 320px; box-shadow: 0 20px 50px rgba(0,0,0,0.3); }
+        .numpad-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-top: 20px; }
+        .num-btn { height: 60px; border-radius: var(--radius-sharp); border: 1px solid #ddd; background: #fff; font-size: 1.3rem; font-weight: 800; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<div id="auth-overlay">
+    <div class="numpad">
+        <h3 style="margin:0; text-align:center;">ADMIN ACCESS</h3>
+        <p style="text-align:center; font-size:0.7rem; color:#888;">(設定パスを入力してください)</p>
+        <div id="pass-dot" style="text-align:center; font-size:2rem; margin:15px 0; letter-spacing:10px; color:var(--gold-accent);">----</div>
+        <div class="numpad-grid">
+            <button class="num-btn" onclick="tap(1)">1</button><button class="num-btn" onclick="tap(2)">2</button><button class="num-btn" onclick="tap(3)">3</button>
+            <button class="num-btn" onclick="tap(4)">4</button><button class="num-btn" onclick="tap(5)">5</button><button class="num-btn" onclick="tap(6)">6</button>
+            <button class="num-btn" onclick="tap(7)">7</button><button class="num-btn" onclick="tap(8)">8</button><button class="num-btn" onclick="tap(9)">9</button>
+            <button class="num-btn" style="color:red" onclick="tap('C')">C</button><button class="num-btn" onclick="tap(0)">0</button><button class="num-btn" onclick="closeAuth()">✕</button>
+            <button class="num-btn" style="grid-column:span 3; background:var(--text-dark); color:white;" onclick="verify()">ENTER</button>
+        </div>
+    </div>
+</div>
+
+<aside id="sidebar">
+    <div class="logo-box" onclick="goHome()">YUKICHI</div>
+    <div class="menu-scroll" id="sidebar-list"></div>
+    <div class="btn-menu-config" onclick="reqAuth('side_config')">[ MENU CONFIG ]</div>
+</aside>
+
+<main id="main">
+    <header>
+        <div class="nav-btns">
+            <button class="nav-btn" onclick="goHome()"><i class="fas fa-home"></i></button>
+            <button class="nav-btn" id="btn-back" onclick="navStep(-1)"><i class="fas fa-chevron-left"></i></button>
+            <button class="nav-btn" id="btn-forward" onclick="navStep(1)"><i class="fas fa-chevron-right"></i></button>
+        </div>
+        <div class="clock-container">
+            <div class="clock-time"><span id="tm">00:00</span><span class="clock-sec" id="ts">00</span></div>
+            <div id="td" class="clock-date">2026.01.28 WED</div>
+        </div>
+    </header>
+
+    <div id="view-home" class="view-section active-view">
+        <div class="content-card">
+            <h1 id="h-title-disp" style="font-size:3.5rem; margin:0;">DELIGHTZ ACADEMY</h1>
+            <div class="topic-panel" style="background:white; padding:30px; border-radius:7px; border-left:10px solid #40E0D0; margin-top:30px; position:relative; color:#1F2937;">
+                <span id="topic-time" style="position:absolute; top:10px; right:15px; font-size:0.7rem; color:#aaa;"></span>
+                <div style="font-size:0.8rem; font-weight:900; color:#20B2AA;">TOPIC FEED</div>
+                <h3 id="topic-txt">読み込み中...</h3>
+                <img id="topic-img-disp" class="img-display" style="width:100%; max-height:250px; object-fit:contain; margin-top:15px; border-radius:7px; display:none;">
+            </div>
+        </div>
+        <div class="outer-setting"><button class="btn-setting-visual" onclick="reqAuth('uefi')">SYSTEM CONFIG (UEFI)</button></div>
+    </div>
+
+    <div id="view-page" class="view-section">
+        <div class="content-card">
+            <h1 id="p-title" style="font-size:2.8rem; border-left:12px solid #40E0D0; padding-left:20px;"></h1>
+            <div id="p-body" style="line-height:2.4; font-size:1.3rem; white-space:pre-wrap;"></div>
+            
+            <div id="p-calc-box" class="calc-box">
+                <h4 style="margin:0 0 20px 0; color:#40E0D0;"><i class="fas fa-calculator"></i> 買取上限算出シミュレーター</h4>
+                <div class="calc-grid">
+                    <div class="calc-input-group"><label>落札予想相場</label><input type="number" id="calc-market" value="100000" oninput="calcLogic()"></div>
+                    <div class="calc-input-group"><label>希望利益率%</label><input type="number" id="calc-profit" value="20" oninput="calcLogic()"></div>
+                    <div class="calc-input-group"><label>販売経費</label><input type="number" id="calc-cost" value="5000" oninput="calcLogic()"></div>
+                    <div class="calc-input-group"><label>端数処理</label><select id="calc-round" onchange="calcLogic()"><option value="floor">切り捨て</option><option value="ceil">切り上げ</option></select></div>
+                </div>
+                <div class="calc-result">買取上限額: <span id="calc-output">0</span>円</div>
+            </div>
+
+            <div id="p-quiz-box" class="quiz-container">
+                <h4 style="color:#B19CD9; margin:0 0 15px 0;"><i class="fas fa-certificate"></i> 認定検定モード</h4>
+                <p id="quiz-question" style="font-size:1.4rem; font-weight:900; margin-bottom:20px;"></p>
+                <div id="quiz-options"></div>
+                <div id="quiz-feedback" class="quiz-feedback"></div>
+            </div>
+
+            <img id="p-img" class="img-display">
+            <video id="p-video" class="video-display" controls></video>
+            <a id="p-link" class="link-display" target="_blank">資料リンク <i class="fas fa-external-link-alt"></i></a>
+            <div id="child-grid" style="display:grid; grid-template-columns:repeat(auto-fill, minmax(260px,1fr)); gap:15px; margin-top:25px;"></div>
+        </div>
+        <div class="outer-setting">
+            <button class="btn-setting-visual" onclick="reqAuth('add')">ADD CHILD</button>
+            <button class="btn-setting-visual" onclick="reqAuth('edit_p')">EDIT PAGE</button>
+        </div>
+    </div>
+
+    <div id="view-uefi" class="view-section">
+        <div class="uefi-panel">
+            <div class="uefi-tabs">
+                <div class="uefi-tab" id="tab-sys" onclick="switchUEFI('sys')">SYSTEM</div>
+                <div class="uefi-tab" id="tab-app" onclick="switchUEFI('app')">APPEARANCE</div>
+                <div class="uefi-tab" id="tab-topic" onclick="switchUEFI('topic')">TOPIC DB</div>
+                <div class="uefi-tab" id="tab-adv" onclick="switchUEFI('adv')">ADVANCED</div>
+                <div class="uefi-tab" onclick="saveUEFI()" style="color:var(--gold-accent); margin-left:auto;">[ SAVE & EXIT ]</div>
+            </div>
+            <div id="uefi-sys" class="uefi-content" style="display:none;">
+                <label class="cms-label">Academy Title</label><input type="text" id="in-h-title">
+                <label class="cms-label">Admin Password (4 Digits)</label><input type="text" id="in-sys-pass" maxlength="4">
+                <hr style="margin:20px 0; opacity:0.1;">
+                <div style="font-size:0.7rem; color:#888; font-weight:800;">SYSTEM VERSION: <span style="color:var(--gold-accent);">1.0</span></div>
+            </div>
+            <div id="uefi-app" class="uefi-content" style="display:none;">
+                <label class="cms-label">Apply Custom Font Data</label><input type="file" accept=".ttf,.woff" onchange="applyFont(this)">
+                <label class="cms-label">Accent Theme Color</label><input type="color" id="in-theme-color" value="#40E0D0">
+            </div>
+            <div id="uefi-topic" class="uefi-content" style="display:none;">
+                <select id="in-t-order"><option value="update">更新順</option><option value="random">ランダム</option></select>
+                <div id="topic-db-list" class="db-list"></div>
+                <button class="fab-add" onclick="openFullEditor(-1, 'topic')"><i class="fas fa-plus"></i></button>
+            </div>
+            <div id="uefi-adv" class="uefi-content" style="display:none;">
+                <label class="cms-label">Data Backup (JSON)</label>
+                <textarea id="io-json" rows="8" style="font-family:monospace; font-size:0.7rem;"></textarea>
+                <div style="display:flex; gap:10px; margin-top:10px;">
+                    <button class="btn-setting-visual" onclick="exportData()">EXPORT</button>
+                    <button class="btn-setting-visual" style="background:#f39c12" onclick="importData()">IMPORT DATA</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="view-side-config" class="view-section">
+        <div class="uefi-panel" style="padding:40px;">
+            <h2>SIDEBAR MENU CONFIG</h2>
+            <div id="side-db-list" class="db-list"></div>
+            <input type="text" id="in-side-new" placeholder="新しいカテゴリ名" style="margin-top:20px; width:100%; padding:10px;">
+            <button class="btn-setting-visual" style="width:100%; margin-top:10px;" onclick="addSideMenu()">追加</button>
+            <button class="btn-setting-visual" style="width:100%; margin-top:10px; background:#ccc;" onclick="goHome()">戻る</button>
+        </div>
+    </div>
+
+    <div id="view-editor" class="view-section">
+        <div class="uefi-panel" style="padding:40px;">
+            <h2 id="edit-head">EDITOR</h2>
+            <div id="edit-title-box" style="display:none;">
+                <label class="cms-label">ページタイトル</label>
+                <input type="text" id="in-e-title">
+            </div>
+            <label class="cms-label">本文 / トピック内容</label><textarea id="in-e-text" rows="5"></textarea>
+            <label class="cms-label">画像・動画URL</label><input type="text" id="in-e-img">
+            <div class="switch-row" onclick="toggleF('img')"><i id="tg-img" class="fas fa-toggle-on"></i> メディアを表示</div>
+            <label class="cms-label">リンクURL</label><input type="text" id="in-e-link">
+            <div class="switch-row" onclick="toggleF('link')"><i id="tg-link" class="fas fa-toggle-on"></i> リンクを表示</div>
+            
+            <div id="page-only-ctrl">
+                <hr style="margin:20px 0; opacity:0.1;">
+                <div class="switch-row" onclick="toggleF('calc')"><i id="tg-calc" class="fas fa-toggle-off"></i> シミュレーター</div>
+                <div class="switch-row" onclick="toggleF('quiz')"><i id="tg-quiz" class="fas fa-toggle-off"></i> テストモードを有効にする</div>
+                <div id="quiz-editor-box" style="display:none; background:#f8f9fa; padding:15px; border-radius:5px; margin-top:10px;">
+                    <label class="cms-label">問題文</label><input type="text" id="in-q-text">
+                    <label class="cms-label">選択肢（カンマ区切り）</label><input type="text" id="in-q-opts">
+                    <label class="cms-label">正解番号</label><input type="number" id="in-q-ans">
+                    <label class="cms-label">解説</label><textarea id="in-q-expl" rows="2"></textarea>
+                </div>
+            </div>
+
+            <div id="topic-ctrl" style="display:none;">
+                <div class="switch-row" onclick="toggleF('active')"><i id="tg-active" class="fas fa-toggle-on"></i> 配信 (ON/OFF)</div>
+            </div>
+            <div style="display:flex; gap:10px; margin-top:20px;">
+                <button class="btn-setting-visual" style="flex:2;" onclick="saveEditor()">保存・反映</button>
+                <button class="btn-setting-visual" style="flex:1; background:#f44336; display:none;" id="btn-del" onclick="deleteItem()">削除</button>
+                <button class="btn-setting-visual" style="flex:1; background:#ccc;" onclick="cancelEditor()">戻る</button>
+            </div>
+        </div>
+    </div>
+</main>
+
+<script>
+    const STORAGE_KEY = 'delightz_v1_master';
+
+    let db = JSON.parse(localStorage.getItem(STORAGE_KEY)) || {
+        home: { title: "DELIGHTZ ACADEMY", tOrder: "update", topics: [{text: "鑑定ナレッジ蓄積中。", active: true, ts: "2026/01/28"}], pass: "", version: "1.0" },
+        nodes: [
+            { id: "root_教材", parent: null, title: "教材ツール", icon: "fa-book" },
+            { id: "root_自学", parent: null, title: "自学ツール", icon: "fa-graduation-cap" },
+            { id: "root_研修", parent: null, title: "研修ツール", icon: "fa-users" },
+            { id: "root_教育", parent: null, title: "教育ツール", icon: "fa-chalkboard-teacher" },
+            { id: "root_評価", parent: null, title: "評価ツール", icon: "fa-chart-line" },
+            { id: "root_テスト", parent: null, title: "テストツール", icon: "fa-file-signature" },
+            { id: "root_ロープレ", parent: null, title: "ロープレツール", icon: "fa-comments" }
+        ]
+    };
+
+    let curId = "home", hStack = ["home"], hIdx = 0, passIn = "", authM = "", flags = { img: false, link: false, active: true, calc: false, quiz: false }, curTopicIdx = -1;
+
+    function init() { renderSidebar(); goHome(); setInterval(tick, 1000); setInterval(rotateTopic, 7000); }
+    function tick() { const d = new Date(); document.getElementById('tm').innerText = d.getHours().toString().padStart(2,'0')+":"+d.getMinutes().toString().padStart(2,'0'); document.getElementById('ts').innerText = d.getSeconds().toString().padStart(2,'0'); document.getElementById('td').innerText = `${d.getFullYear()}.${(d.getMonth()+1).toString().padStart(2,'0')}.${d.getDate().toString().padStart(2,'0')} ${['SUN','MON','TUE','WED','THU','FRI','SAT'][d.getDay()]}`; }
+
+    function renderSidebar() {
+        const list = document.getElementById('sidebar-list'); list.innerHTML = "";
+        const icons = { '教材': 'fa-book', '自学': 'fa-graduation-cap', '研修': 'fa-users', '教育': 'fa-chalkboard-teacher', '評価': 'fa-chart-line', 'テスト': 'fa-file-signature', 'ロープレ': 'fa-comments' };
+        db.nodes.filter(n => n.parent === null).forEach(n => {
+            const icon = icons[Object.keys(icons).find(k => n.title.includes(k))] || n.icon || 'fa-folder';
+            list.innerHTML += `<div class="menu-item" onclick="navigateTo('${n.id}')"><i class="fas ${icon}"></i>${n.title}</div>`;
+        });
+    }
+
+    function rotateTopic() {
+        const list = db.home.topics.filter(t => t.active); if(!list.length) return;
+        const t = (db.home.tOrder === 'random') ? list[Math.floor(Math.random()*list.length)] : list[0];
+        document.getElementById('topic-txt').innerText = t.text;
+        const img = document.getElementById('topic-img-disp'); if(t.imgOn && t.img) { img.src = t.img; img.style.display = "block"; } else { img.style.display = "none"; }
+    }
+
+    function calcLogic() {
+        const m = parseFloat(document.getElementById('calc-market').value) || 0, p = parseFloat(document.getElementById('calc-profit').value) || 0, c = parseFloat(document.getElementById('calc-cost').value) || 0;
+        let res = (m * (1 - p/100)) - c;
+        document.getElementById('calc-output').innerText = Math.floor(res < 0 ? 0 : res).toLocaleString();
+    }
+
+    function goHome() { curId = "home"; hStack = ["home"]; hIdx = 0; document.getElementById('h-title-disp').innerText = db.home.title; showView('home'); rotateTopic(); updateNav(); }
+    function navigateTo(id) { if(id === hStack[hIdx]) return; hStack = hStack.slice(0, hIdx+1); hStack.push(id); hIdx++; renderPage(id); }
+    function renderPage(id) {
+        curId = id; const n = db.nodes.find(x => x.id === id);
+        document.getElementById('p-title').innerText = n.title; document.getElementById('p-body').innerText = n.body || "";
+        const img = document.getElementById('p-img'), vid = document.getElementById('p-video');
+        img.style.display = "none"; vid.style.display = "none";
+        if(n.imgOn && n.img) { if(n.img.match(/\.(mp4|webm|ogg)$/i)) { vid.src = n.img; vid.style.display = "block"; } else { img.src = n.img; img.style.display = "block"; } }
+        const link = document.getElementById('p-link'); if(n.linkOn && n.link) { link.href = n.link; link.style.display = "inline-block"; } else { link.style.display = "none"; }
+        document.getElementById('p-calc-box').style.display = n.calcOn ? "block" : "none"; if(n.calcOn) calcLogic();
+        const qBox = document.getElementById('p-quiz-box');
+        if(n.quizOn && n.quiz && n.quiz.text) {
+            qBox.style.display = "block"; document.getElementById('quiz-question').innerText = n.quiz.text;
+            const optBox = document.getElementById('quiz-options'); optBox.innerHTML = "";
+            n.quiz.opts.split(',').forEach((o, i) => {
+                const div = document.createElement('div'); div.className = "quiz-option"; div.innerText = (i+1) + ". " + o.trim();
+                div.onclick = () => {
+                    const fb = document.getElementById('quiz-feedback'); fb.style.display = "block";
+                    if(i+1 == n.quiz.ans) { fb.style.background = "#d1fae5"; fb.innerText = "正解！ " + n.quiz.expl; }
+                    else { fb.style.background = "#fee2e2"; fb.innerText = "不正解... 正解は " + n.quiz.ans + " 番。 " + n.quiz.expl; }
+                }; optBox.appendChild(div);
+            });
+            document.getElementById('quiz-feedback').style.display = "none";
+        } else { qBox.style.display = "none"; }
+        const grid = document.getElementById('child-grid'); grid.innerHTML = "";
+        db.nodes.filter(x => x.parent === id).forEach(x => { grid.innerHTML += `<div class="node-tile" onclick="navigateTo('${x.id}')"><h3>${x.title}</h3></div>`; });
+        showView('page'); updateNav();
+    }
+
+    function navStep(d) { hIdx += d; renderPage(hStack[hIdx]); }
+    function updateNav() { document.getElementById('btn-back').disabled = (hIdx === 0); document.getElementById('btn-forward').disabled = (hIdx === hStack.length - 1); }
+    function showView(id) { document.querySelectorAll('.view-section').forEach(v => v.classList.remove('active-view')); document.getElementById('view-' + id).classList.add('active-view'); }
+
+    function reqAuth(m) { authM = m; passIn = ""; document.getElementById('auth-overlay').style.display = 'flex'; document.getElementById('pass-dot').innerText = "----"; }
+    function tap(n) { if(n==='C') passIn = ""; else if(passIn.length < 4) passIn += n; document.getElementById('pass-dot').innerText = "*".repeat(passIn.length) || "----"; }
+    function closeAuth() { document.getElementById('auth-overlay').style.display = 'none'; }
+    function verify() { if(passIn === (db.home.pass || "")) { closeAuth(); if(authM === 'uefi') openUEFI(); else if(authM === 'side_config') openSide(); else openFullEditor(-1, authM); } else { alert("ERROR"); passIn = ""; } }
+
+    function openUEFI() { document.getElementById('in-h-title').value = db.home.title; document.getElementById('in-sys-pass').value = db.home.pass || ""; renderTopicList(); switchUEFI('sys'); showView('uefi'); }
+    function switchUEFI(tab) { document.querySelectorAll('.uefi-tab').forEach(t => t.classList.remove('active')); document.querySelectorAll('.uefi-content').forEach(c => c.style.display = 'none'); document.getElementById('tab-' + tab).classList.add('active'); document.getElementById('uefi-' + tab).style.display = 'block'; }
+    function renderTopicList() { const list = document.getElementById('topic-db-list'); list.innerHTML = ""; db.home.topics.forEach((t, i) => { list.innerHTML += `<div class="db-item"><span>${t.active ? '🟢' : '⚪️'} ${t.text.substring(0,12)}</span><button onclick="openFullEditor(${i}, 'topic')">EDIT</button></div>`; }); }
+
+    function openSide() {
+        const list = document.getElementById('side-db-list'); list.innerHTML = "";
+        const roots = db.nodes.filter(n => n.parent === null);
+        roots.forEach((n, i) => {
+            list.innerHTML += `<div class="db-item"><span>${n.title}</span><div><button onclick="moveSide(${i},-1)">↑</button><button onclick="moveSide(${i},1)">↓</button><button onclick="deleteSideMenu('${n.id}')">削除</button></div></div>`;
+        });
+        showView('side-config');
+    }
+    function moveSide(idx, dir) { const roots = db.nodes.filter(n => n.parent === null); if(idx+dir < 0 || idx+dir >= roots.length) return; const item1 = roots[idx], item2 = roots[idx+dir]; const dbIdx1 = db.nodes.indexOf(item1), dbIdx2 = db.nodes.indexOf(item2); [db.nodes[dbIdx1], db.nodes[dbIdx2]] = [db.nodes[dbIdx2], db.nodes[dbIdx1]]; localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); renderSidebar(); openSide(); }
+    function deleteSideMenu(id) { if(confirm("削除？")) { db.nodes = db.nodes.filter(n => n.id !== id && n.parent !== id); localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); renderSidebar(); openSide(); } }
+    function addSideMenu() { const val = document.getElementById('in-side-new').value; if(val) { db.nodes.push({ id: "root_"+Date.now(), parent: null, title: val }); document.getElementById('in-side-new').value = ""; localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); renderSidebar(); openSide(); } }
+
+    function openFullEditor(idx, mode) {
+        curTopicIdx = idx; authM = mode; document.getElementById('topic-ctrl').style.display = (mode === 'topic') ? 'block' : 'none';
+        document.getElementById('page-only-ctrl').style.display = (mode === 'topic') ? 'none' : 'block';
+        document.getElementById('btn-del').style.display = (idx !== -1 || mode === 'edit_p') ? 'block' : 'none';
+        if(mode === 'topic' && idx !== -1) { const t = db.home.topics[idx]; document.getElementById('in-e-text').value = t.text; document.getElementById('in-e-img').value = t.img || ""; document.getElementById('in-e-link').value = t.url || ""; flags = { img: t.imgOn, link: t.urlOn, active: t.active, calc: false, quiz: false }; }
+        else if(mode === 'edit_p') { const n = db.nodes.find(x => x.id === curId); document.getElementById('in-e-text').value = n.body; document.getElementById('in-e-img').value = n.img||""; document.getElementById('in-e-link').value = n.url||""; flags = { img: n.imgOn, link: n.urlOn, active: true, calc: n.calcOn, quiz: n.quizOn }; document.getElementById('in-q-text').value = n.quiz?.text||""; document.getElementById('in-q-opts').value = n.quiz?.opts||""; document.getElementById('in-q-ans').value = n.quiz?.ans||1; document.getElementById('in-q-expl').value = n.quiz?.expl||""; }
+        else { document.getElementById('in-e-text').value = ""; document.getElementById('in-e-img').value = ""; document.getElementById('in-e-link').value = ""; flags = { img: false, link: false, active: true, calc: false, quiz: false }; }
+        updateToggles(); showView('editor');
+    }
+
+    function toggleF(f) { flags[f] = !flags[f]; updateToggles(); }
+    function updateToggles() {
+        const m = { img: 'tg-img', link: 'tg-link', active: 'tg-active', calc: 'tg-calc', quiz: 'tg-quiz' };
+        for(let k in m) { let el = document.getElementById(m[k]); if(el) { el.className = flags[k] ? "fas fa-toggle-on" : "fas fa-toggle-off"; el.style.color = flags[k] ? "#20B2AA" : "#ccc"; } }
+        document.getElementById('quiz-editor-box').style.display = flags.quiz ? 'block' : 'none';
+    }
+
+    function saveEditor() {
+        if(authM === 'topic') {
+            const t = { text: document.getElementById('in-e-text').value, img: document.getElementById('in-e-img').value, imgOn: flags.img, url: document.getElementById('in-e-link').value, urlOn: flags.link, active: flags.active, ts: "2026/01/28" };
+            if(curTopicIdx === -1) db.home.topics.push(t); else db.home.topics[curTopicIdx] = t;
+        } else if(authM === 'edit_p' || authM === 'add') {
+            const n = (authM === 'edit_p') ? db.nodes.find(x => x.id === curId) : { id: "n"+Date.now(), parent: curId === 'home' ? null : curId, title: "新規" };
+            n.body = document.getElementById('in-e-text').value; n.img = document.getElementById('in-e-img').value; n.imgOn = flags.img; n.link = document.getElementById('in-e-link').value; n.linkOn = flags.link; n.calcOn = flags.calc; n.quizOn = flags.quiz;
+            n.quiz = { text: document.getElementById('in-q-text').value, opts: document.getElementById('in-q-opts').value, ans: document.getElementById('in-q-ans').value, expl: document.getElementById('in-q-expl').value };
+            if(authM === 'add') db.nodes.push(n);
+        }
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+        if(authM === 'topic') openUEFI(); else renderPage(curId);
+    }
+
+    function exportData() { document.getElementById('io-json').value = JSON.stringify(db); }
+    function importData() { if(confirm("Overwrite?")) { db = JSON.parse(document.getElementById('io-json').value); localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); location.reload(); } }
+    function deleteItem() { if(confirm("消去？")) { if(authM === 'topic') db.home.topics.splice(curTopicIdx,1); else db.nodes = db.nodes.filter(x => x.id !== curId); localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); goHome(); } }
+    function cancelEditor() { if(authM === 'topic') openUEFI(); else showView('page'); }
+    function saveUEFI() { db.home.title = document.getElementById('in-h-title').value; db.home.pass = document.getElementById('in-sys-pass').value; localStorage.setItem(STORAGE_KEY, JSON.stringify(db)); goHome(); }
+    function applyFont(i) { if(i.files[0]) { const r = new FileReader(); r.onload = (e) => { const f = new FontFace('CustomFont', `url(${e.target.result})`); f.load().then(l => { document.fonts.add(l); document.getElementById('custom-font-style').innerHTML = `* { font-family: 'CustomFont', sans-serif !important; }`; }); }; r.readAsDataURL(i.files[0]); } }
+
+    init();
+</script>
+
+<script>
+(function() {
+    // 1. スタイル管理（Station仕様を死守）
+    const style = document.createElement('style');
+    style.innerHTML = `
+        #cert-overlay, #manual-overlay { display:none; position:fixed; inset:0; background:rgba(0,0,0,0.85); z-index:10000; align-items:center; justify-content:center; }
+        .cert-card, .manual-card { background:white; padding:30px; border-radius:12px; width:90%; max-width:650px; max-height:85vh; overflow-y:auto; color:#1F2937; }
+        .dark-mode-body { filter: invert(0.9) hue-rotate(180deg); background: #000 !important; }
+        .dark-mode-body img, .dark-mode-body video, .dark-mode-body .nav-btn { filter: invert(1) hue-rotate(180deg); }
+        .badge-done { color: #10B981; margin-left: auto; font-size: 0.8rem; }
+        .manual-btn { position:fixed; bottom:20px; left:20px; width:45px; height:45px; border-radius:50%; background:var(--text-dark); color:white; border:none; cursor:pointer; z-index:9000; display:flex; align-items:center; justify-content:center; }
+        #breadcrumb { font-size: 0.75rem; color: #777; margin-bottom: 10px; font-weight: 800; display: flex; gap: 8px; align-items: center; }
+        #breadcrumb span { cursor: pointer; color: var(--gold-accent); }
+        #breadcrumb span:hover { text-decoration: underline; }
+        #breadcrumb b { color: #ccc; font-weight: 400; }
+        .v17-station { display: flex; gap: 20px; align-items: flex-start; margin-top: 20px; }
+        .v17-calc-unit { width: 220px; flex-shrink: 0; display: flex; flex-direction: column; gap: 8px; }
+        .v17-calc-display { background: #000; color: #40E0D0; padding: 8px; border-radius: 5px; text-align: right; font-size: 1.4rem; font-weight: 900; border: 1px solid #333; }
+        .v17-calc-mode-select { width: 100%; padding: 5px; background: #374151; color: white; border: 1px solid #4B5563; border-radius: 4px; font-size: 0.75rem; font-weight: 800; }
+        .v17-calc-inputs { display: flex; flex-direction: column; gap: 4px; }
+        .v17-calc-field { background: rgba(255,255,255,0.05); padding: 4px 8px; border-radius: 4px; border: 1px solid #4B5563; cursor: pointer; transition: 0.1s; }
+        .v17-calc-field.active { border-color: #40E0D0; background: rgba(64,224,208,0.1); }
+        .v17-calc-field label { display: block; font-size: 0.5rem; color: #9CA3AF; margin-bottom: 1px; }
+        .v17-calc-field span { font-size: 0.8rem; font-weight: 800; color: white; }
+        .v17-calc-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+        .v17-calc-btn { padding: 10px 0; border-radius: 4px; border: none; background: #374151; color: white; font-weight: 800; cursor: pointer; font-size: 0.85rem; }
+        .v17-calc-btn:hover { background: #4B5563; }
+        .v17-calc-btn.accent { background: var(--tile-gradient); }
+        .v17-calc-btn.op { background: #D4AF37; color: #1F2937; }
+        .v17-calc-btn.func { background: #E5E7EB; color: #1F2937; font-size: 0.6rem; }
+        .v17-calc-history { font-size: 0.6rem; color: #9CA3AF; max-height: 80px; overflow-y: auto; margin-top: 5px; border-top: 1px solid #444; padding-top: 5px; }
+        .v17-note-unit { flex-grow: 1; display: flex; flex-direction: column; gap: 8px; height: 100%; }
+        .v17-note-toolbar { display: flex; gap: 10px; align-items: center; background: rgba(0,0,0,0.2); padding: 8px; border-radius: 5px; position: relative; }
+        .v17-note-area { width: 100%; height: 350px; background: #fff; color: #1F2937; border-radius: 5px; border: 2px solid #ddd; padding: 15px; font-family: inherit; font-size: 1rem; line-height: 1.6; resize: none; outline: none; transition: 0.2s; }
+        .v18-word-count { font-size: 0.6rem; color: #40E0D0; position: absolute; right: 10px; bottom: -18px; opacity: 0.7; }
+        .task-log-area { width: 100%; height: 300px; background: #fdf6e3; padding: 15px; border-radius: 5px; font-family: monospace; font-size: 0.85rem; color: #657b83; border: 1px solid #eee; outline: none; line-height: 1.6; }
+    `;
+    document.head.appendChild(style);
+
+    // 2. 基本データ・履歴修正（パスコード不変）
+    if(!db.stats) db.stats = { doneNodes: [] };
+    const saveToDisk = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(db));
+    window.tap = function(n) { if(n==='C') passIn = ""; else if(passIn.length < 8) passIn += n; document.getElementById('pass-dot').innerText = "*".repeat(passIn.length) || "----"; };
+
+    // ナビゲーションフック（戻り不具合解消）
+    const originalNavigate = navigateTo;
+    window.navigateTo = function(id) {
+        const foundIdx = hStack.indexOf(id);
+        if(foundIdx !== -1) { hIdx = foundIdx; hStack = hStack.slice(0, hIdx + 1); renderPage(id); } 
+        else { originalNavigate(id); }
+    };
+
+    // 3. 電卓エンジン（V1.9.1完全継承）
+    let calcState = { mode: 0, fields: ["0","0","0"], activeIdx: 0, history: [] };
+    const modes = [
+        { name: "通常(利益率)", labels: ["落札相場","利益率(%)","販売経費"], func: (f) => (f[0]*(1-f[1]/100))-f[2] },
+        { name: "重量(g単価)", labels: ["g単価","重量(g)","調整額"], func: (f) => (f[0]*f[1])+f[2] },
+        { name: "一般(電卓)", labels: ["数値A","演算(1:+,2:-,3:*,4:/)","数値B"], func: (f) => {
+            const op = Math.floor(f[1]);
+            return op===1?f[0]+f[2]:op===2?f[0]-f[2]:op===3?f[0]*f[2]:op===4 && f[2]!==0?f[0]/f[2]:f[0];
+        }},
+        { name: "逆算(利益固定)", labels: ["落札相場","希望利益額","販売経費"], func: (f) => f[0]-f[1]-f[2] },
+        { name: "手数料控除", labels: ["落札相場","手数料(%)","利益率(%)"], func: (f) => f[0]*(1-f[1]/100)*(1-f[2]/100) }
+    ];
+
+    window.v17_refresh = function() {
+        const m = modes[calcState.mode], area = document.getElementById('v17-input-area');
+        if(!area) return;
+        area.innerHTML = m.labels.map((l, i) => `<div class="v17-calc-field ${calcState.activeIdx==i?'active':''}" onclick="window.v17_setField(${i})"><label>${l}</label><span>${calcState.fields[i]}</span></div>`).join('');
+        const res = m.func(calcState.fields.map(v=>parseFloat(v)||0));
+        document.getElementById('v17-main-disp').innerText = (Math.round(res * 100) / 100).toLocaleString();
+    };
+    window.v17_num = (n) => { 
+        let cur = calcState.fields[calcState.activeIdx];
+        if(cur === "0" && n !== ".") cur = "";
+        calcState.fields[calcState.activeIdx] = cur + n;
+        v17_refresh();
+    };
+    window.v17_op = (op) => {
+        if(op==='AC') calcState.fields = ["0","0","0"];
+        if(op==='BS') calcState.fields[calcState.activeIdx] = calcState.fields[calcState.activeIdx].slice(0,-1) || "0";
+        v17_refresh();
+    };
+    window.v17_setField = (i) => { calcState.activeIdx = i; v17_refresh(); };
+    window.v17_changeMode = (idx) => { calcState.mode = idx; v17_refresh(); };
+    window.v17_tax = (rate) => { calcState.fields[calcState.activeIdx] = Math.floor((parseFloat(calcState.fields[calcState.activeIdx])||0)*rate).toString(); v17_refresh(); };
+    window.v17_round = (unit) => { calcState.fields[calcState.activeIdx] = (Math.floor((parseFloat(calcState.fields[calcState.activeIdx])||0)/unit)*unit).toString(); v17_refresh(); };
+    window.v17_enter = () => {
+        const m = modes[calcState.mode], res = document.getElementById('v17-main-disp').innerText;
+        const entry = `[${m.name}] ${new Date().toLocaleTimeString()} > ${res}円`;
+        calcState.history.unshift(entry);
+        document.getElementById('v17-history').innerHTML = calcState.history.slice(0,5).map(h => `<div onclick="window.v17_recall('${h.split('> ')[1]}')" style="cursor:pointer; border-bottom:1px solid #444;">${h}</div>`).join('');
+        const note = document.getElementById('v17-note-area');
+        if(note) { note.value += `【${m.name}】${calcState.fields.join(' / ')} ＝ ${res}円\n`; window.v17_saveNote(); }
+    };
+    window.v17_recall = (v) => { calcState.fields[calcState.activeIdx] = v.replace(/[円,]/g,''); v17_refresh(); };
+
+    // 4. メモ帳（自動保存・文字数）
+    let noteTimer;
+    window.v17_saveNote = () => {
+        const area = document.getElementById('v17-note-area'); if(!area) return;
+        document.getElementById('v18-counter').innerText = `文字数: ${area.value.length}`;
+        clearTimeout(noteTimer); noteTimer = setTimeout(() => localStorage.setItem('v17_note_data', area.value), 500);
+    };
+    window.v17_timestamp = () => { document.getElementById('v17-note-area').value += `[${new Date().toLocaleString()}]\n`; window.v17_saveNote(); };
+    window.v17_copyNote = () => { navigator.clipboard.writeText(document.getElementById('v17-note-area').value); alert("COPY完了"); };
+    window.v17_clearNote = () => { if(confirm("消去しますか？")) { document.getElementById('v17-note-area').value = ""; window.v17_saveNote(); } };
+
+    // 5. UEFI拡張：ADMIN TASK LOG 実装
+    const v19_openUEFI = openUEFI;
+    openUEFI = function() {
+        v19_openUEFI();
+        const ver = document.querySelector('div[style*="font-size:0.7rem"]');
+        if(ver) ver.innerHTML = 'SYSTEM VERSION: <span style="color:var(--gold-accent);">1.9.2 (Task Log Integrated)</span>';
+        
+        if(!document.getElementById('tab-task')) {
+            const tabs = document.querySelector('.uefi-tabs');
+            const newTaskTab = document.createElement('div'); newTaskTab.className = "uefi-tab"; newTaskTab.id = "tab-task"; newTaskTab.innerText = "ADMIN TASK LOG";
+            newTaskTab.onclick = () => switchUEFI('task');
+            tabs.insertBefore(newTaskTab, document.getElementById('tab-topic'));
+
+            const panel = document.querySelector('.uefi-panel');
+            const newTaskContent = document.createElement('div'); newTaskContent.id = "uefi-task"; newTaskContent.className = "uefi-content"; newTaskContent.style.display = "none";
+            newTaskContent.innerHTML = `<label class="cms-label">📋 共創開発・タスク管理ログ</label><textarea id="in-task-log" class="task-log-area"></textarea>`;
+            panel.appendChild(newTaskContent);
+        }
+        
+        // 初期値の注入（決意とタスク）
+        if(!db.home.taskLog) {
+            db.home.taskLog = `【AI開発憲章：不変の決意】\n1. 既存の完成された仕様（電卓5モード・メモ帳等）には以後「非破壊・フック方式」でしかアプローチしない。\n2. 伊藤様の「他はいじるな」を最優先指令とし、独断改変を禁止する。\n\n【フェーズ1：優先タスク】\n■1.2 教材ツール内部構造の構築（査定・営業・法令・商品・豆知識）[優先:極高]\n■1.3 フォーカスモード（サイドバー開閉）実装 [優先:高]\n\n【フェーズ2〜3：将来タスク】\n・Notion的ナレッジベース深化\n・高度なテストシステム実装\n・講師用ライブ同期デバイス機能\n・人事評価・進捗管理フィードバック`;
+        }
+        document.getElementById('in-task-log').value = db.home.taskLog;
+    };
+
+    const v19_saveUEFI = saveUEFI;
+    saveUEFI = function() {
+        db.home.taskLog = document.getElementById('in-task-log').value;
+        v19_saveUEFI();
+    };
+
+    // 6. 描画ロジックフック
+    const v18_renderPage = renderPage;
+    renderPage = function(id) {
+        v18_renderPage(id);
+        const header = document.querySelector('#view-page .content-card');
+        let bc = document.getElementById('breadcrumb');
+        if(!bc) { bc = document.createElement('div'); bc.id = 'breadcrumb'; header.insertBefore(bc, header.firstChild); }
+        let path = []; let cur = db.nodes.find(n => n.id === id);
+        while(cur) { path.unshift(cur); cur = db.nodes.find(n => n.id === cur.parent); }
+        bc.innerHTML = `<span onclick="goHome()">HOME</span><b>/</b>` + path.map(p => `<span onclick="navigateTo('${p.id}')">${p.title.split('::')[0]}</span>`).join('<b>/</b>');
+
+        const box = document.getElementById('p-calc-box');
+        if(box) {
+            box.innerHTML = `
+                <div class="v17-station">
+                    <div class="v17-calc-unit">
+                        <select class="v17-calc-mode-select" onchange="window.v17_changeMode(this.selectedIndex)">
+                            ${modes.map((m,i)=>`<option ${i==calcState.mode?'selected':''}>${m.name}</option>`).join('')}
+                        </select>
+                        <div class="v17-calc-inputs" id="v17-input-area"></div>
+                        <div class="v17-calc-display" id="v17-main-disp">0</div>
+                        <div class="v17-calc-grid">
+                            <button class="v17-calc-btn func" onclick="window.v17_tax(1.1)">+TAX</button>
+                            <button class="v17-calc-btn func" onclick="window.v17_tax(0.909)">-TAX</button>
+                            <button class="v17-calc-btn func" onclick="window.v17_round(100)">切捨百</button>
+                            <button class="v17-calc-btn op" onclick="window.v17_op('AC')">AC</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('7')">7</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('8')">8</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('9')">9</button>
+                            <button class="v17-calc-btn op" onclick="window.v17_op('BS')">BS</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('4')">4</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('5')">5</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('6')">6</button>
+                            <button class="v17-calc-btn op" onclick="window.v17_num('000')">000</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('1')">1</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('2')">2</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('3')">3</button>
+                            <button class="v17-calc-btn accent" style="grid-row:span 2;" onclick="window.v17_enter()">ENT</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('0')">0</button>
+                            <button class="v17-calc-btn" onclick="window.v17_num('.')">.</button>
+                            <button class="v17-calc-btn func" onclick="window.v17_recall('0')">CLR</button>
+                        </div>
+                        <div id="v17-history" class="v17-calc-history"></div>
+                    </div>
+                    <div class="v17-note-unit">
+                        <div class="v17-note-toolbar">
+                            <span style="color:#40E0D0; font-size:0.7rem; font-weight:900;">MASTER NOTE</span>
+                            <button class="v17-note-btn" onclick="window.v17_timestamp()">日付</button>
+                            <button class="v17-note-btn" onclick="const a=document.getElementById('v17-note-area'); const cur=a.style.fontSize||'1rem'; a.style.fontSize=(cur=='1rem'?'1.4rem':(cur=='1.4rem'?'0.8rem':'1rem'))">サイズ</button>
+                            <button class="v17-note-btn" style="margin-left:auto; background:#10B981; color:white; border:none;" onclick="window.v17_copyNote()">COPY</button>
+                            <button class="v17-note-btn" style="background:#ef4444; color:white; border:none;" onclick="window.v17_clearNote()">消去</button>
+                            <div id="v18-counter" class="v18-word-count">文字数: 0</div>
+                        </div>
+                        <textarea id="v17-note-area" class="v17-note-area" oninput="window.v17_saveNote()" placeholder="査定メモを入力..."></textarea>
+                    </div>
+                </div>
+            `;
+            v17_refresh();
+            const saved = localStorage.getItem('v17_note_data') || "";
+            const na = document.getElementById('v17-note-area'); if(na) { na.value = saved; document.getElementById('v18-counter').innerText = `文字数: ${saved.length}`; }
+        }
+    };
+})();
+</script>
+</body>
+</html>
